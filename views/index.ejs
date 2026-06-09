@@ -1,0 +1,95 @@
+<%- include('partials/header.ejs'); -%>
+
+<div class="lists-container">
+
+  <% 
+    const sections = [
+      { title: "Today",      icon: "📅", items: todayItems,     color: "today" },
+      { title: "This Month", icon: "🗓️",  items: thisMonthItems, color: "month" },
+      { title: "This Year",  icon: "📆", items: thisYearItems,  color: "year"  },
+    ];
+  %>
+
+  <% for (let section of sections) { %>
+  <div class="list-card <%= section.color %>">
+
+    <!-- List Header -->
+    <div class="list-header">
+      <h2><%= section.icon %> <%= section.title %></h2>
+      <span class="item-count"><%= section.items.length %> items</span>
+    </div>
+
+    <!-- Items -->
+    <div class="list-body">
+      <% for (let item of section.items) { %>
+      <div class="item" id="item-<%= item.id %>">
+
+        <!-- Delete (checkbox) -->
+        <form action="/delete" method="post">
+          <input
+            type="checkbox"
+            onchange="this.form.submit()"
+            name="deleteItemId"
+            value="<%= item.id %>"
+          >
+        </form>
+
+        <!-- Title -->
+        <p id="title<%= item.id %>"><%= item.title %></p>
+
+        <!-- Edit form -->
+        <form class="edit-form" action="/edit" method="post">
+          <input type="hidden" name="updatedItemId"    value="<%= item.id %>">
+          <input
+            id="input<%= item.id %>"
+            type="text"
+            name="updatedItemTitle"
+            value="<%= item.title %>"
+            autocomplete="off"
+            hidden
+          />
+          <button id="done<%= item.id %>" class="btn-icon" type="submit" hidden>
+            <img class="icon" src="/assets/icons/check-solid.svg" alt="Save">
+          </button>
+        </form>
+
+        <!-- Edit trigger -->
+        <button
+          id="edit<%= item.id %>"
+          class="btn-icon"
+          onclick="handler('<%= item.id %>')"
+        >
+          <img class="icon" src="/assets/icons/pencil-solid.svg" alt="Edit">
+        </button>
+
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Add new item -->
+    <form class="add-form" action="/add" method="post">
+      <input
+        type="text"
+        name="newItem"
+        placeholder="Add new item..."
+        autocomplete="off"
+      />
+      <button class="btn-add" type="submit" name="list" value="<%= section.title %>">+</button>
+    </form>
+
+  </div>
+  <% } %>
+
+</div>
+
+<script>
+  function handler(id) {
+    document.getElementById("title" + id).hidden = true;
+    document.getElementById("edit"  + id).hidden = true;
+    document.getElementById("done"  + id).hidden = false;
+    document.getElementById("input" + id).hidden = false;
+    document.getElementById("input" + id).focus();
+  }
+</script>
+
+<%- include('partials/footer.ejs'); -%>
